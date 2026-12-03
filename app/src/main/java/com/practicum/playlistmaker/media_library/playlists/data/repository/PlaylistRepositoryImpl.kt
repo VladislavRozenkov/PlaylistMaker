@@ -1,5 +1,6 @@
 package com.practicum.playlistmaker.media_library.playlists.data.repository
 
+import androidx.room.withTransaction
 import com.practicum.playlistmaker.media_library.playlists.data.db.PlaylistDao
 import com.practicum.playlistmaker.media_library.playlists.data.mapper.PlaylistMapper
 import com.practicum.playlistmaker.media_library.playlists.data.storage.PlaylistCoverStorage
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 import com.practicum.playlistmaker.core.domain.model.Track
+import com.practicum.playlistmaker.media_library.favorites.data.db.AppDatabase
 import com.practicum.playlistmaker.media_library.playlists.data.db.PlaylistTrackDao
 import com.practicum.playlistmaker.media_library.playlists.data.db.PlaylistTrackEntity
 
@@ -18,7 +20,8 @@ class PlaylistRepositoryImpl(
     private val dao: PlaylistDao,
     private val mapper: PlaylistMapper,
     private val coverStorage: PlaylistCoverStorage,
-    private val playlistTrackDao: PlaylistTrackDao
+    private val playlistTrackDao: PlaylistTrackDao,
+    private val database: AppDatabase
 ) : PlaylistRepository {
 
     override suspend fun addTrackToPlaylist(
@@ -48,11 +51,12 @@ class PlaylistRepositoryImpl(
             addedAt = System.currentTimeMillis()
         )
 
-        playlistTrackDao.insertTrack(trackEntity)
-
-        dao.updatePlaylist(
-            mapper.toEntity(updatedPlaylist)
-        )
+        database.withTransaction {
+            playlistTrackDao.insertTrack(trackEntity)
+            dao.updatePlaylist(
+                mapper.toEntity(updatedPlaylist)
+            )
+        }
     }
 
     override suspend fun createPlaylist(
