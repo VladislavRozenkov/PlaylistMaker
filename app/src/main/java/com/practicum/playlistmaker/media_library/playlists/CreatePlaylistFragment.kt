@@ -1,33 +1,38 @@
 package com.practicum.playlistmaker.media_library.playlists
 
+import android.net.Uri
 import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentCreatePlaylistBinding
-import org.koin.androidx.viewmodel.ext.android.viewModel
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.isVisible
-import com.bumptech.glide.Glide
-import android.widget.Toast
-import androidx.core.content.ContextCompat
-import com.google.android.material.snackbar.Snackbar
-import android.widget.FrameLayout
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.TextView
 import kotlin.math.roundToInt
-import android.util.TypedValue
-import androidx.core.content.res.ResourcesCompat
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
+open class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
 
-    private val viewModel: CreatePlaylistViewModel by viewModel()
+    protected open val viewModel: CreatePlaylistViewModel by viewModel()
+    protected open val saveErrorMessage = R.string.playlist_creation_error
 
     private val pickCoverLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -41,6 +46,14 @@ class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
         super.onViewCreated(view, savedInstanceState)
 
         val binding = FragmentCreatePlaylistBinding.bind(view)
+        binding.playlistCoverContainer.clipToOutline = true
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            root.updatePadding(bottom = (keyboard.bottom - bars.bottom).coerceAtLeast(0))
+            insets
+        }
 
         binding.playlistNameEditText.doAfterTextChanged { text ->
             viewModel.onNameChanged(text.toString())
@@ -58,7 +71,6 @@ class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
             attemptExit(binding)
         }
 
-
         binding.playlistCoverContainer.setOnClickListener {
             pickCoverLauncher.launch(
                 PickVisualMediaRequest(
@@ -68,21 +80,13 @@ class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
         }
 
         viewModel.coverUri.observe(viewLifecycleOwner) { uri ->
-            val hasCover = uri != null
-
-            binding.playlistCoverPlaceholder.isVisible = !hasCover
-            binding.playlistCoverImage.isVisible = hasCover
-
             if (uri != null) {
-                Glide.with(this)
-                    .load(uri)
-                    .centerCrop()
-                    .into(binding.playlistCoverImage)
+                showCover(binding, uri)
             }
         }
 
         binding.createPlaylistButton.setOnClickListener {
-            viewModel.createPlaylist(
+            viewModel.savePlaylist(
                 name = binding.playlistNameEditText.text.toString(),
                 description = binding.playlistDescriptionEditText.text.toString()
             )
@@ -92,73 +96,13 @@ class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
             event.getContentIfNotHandled()?.let { result ->
                 when (result) {
                     is CreatePlaylistSaveResult.Success -> {
-                        val activity = requireActivity()
-
-                        val message = getString(
-                            R.string.playlist_created,
-                            result.name
-                        )
-
-                        findNavController().navigateUp()
-
-                        val snackbar = Snackbar.make(
-                            activity.findViewById(android.R.id.content),
-                            message,
-                            Snackbar.LENGTH_LONG
-                        )
-                            .setBackgroundTint(
-                                ContextCompat.getColor(
-                                    activity,
-                                    R.color.snackbar_background
-                                )
-                            )
-                            .setTextColor(
-                                ContextCompat.getColor(
-                                    activity,
-                                    R.color.snackbar_text
-                                )
-                            )
-
-                        val density = resources.displayMetrics.density
-
-                        val height = (48 * density).roundToInt()
-                        val margin = (16 * density).roundToInt()
-
-                        snackbar.view.layoutParams = FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            height,
-                            Gravity.BOTTOM
-                        ).apply {
-                            setMargins(margin, 0, margin, margin)
-                        }
-
-                        val textView = snackbar.view.findViewById<TextView>(
-                            com.google.android.material.R.id.snackbar_text
-                        )
-
-                        textView.apply {
-                            typeface = ResourcesCompat.getFont(
-                                activity,
-                                R.font.ys_display_regular
-                            )
-
-                            setTextSize(
-                                TypedValue.COMPLEX_UNIT_SP,
-                                14f
-                            )
-
-                            letterSpacing = 0f
-                            gravity = Gravity.CENTER
-                            textAlignment = View.TEXT_ALIGNMENT_CENTER
-                        }
-
-                        snackbar.show()
+                        onPlaylistSaved(result.name)
                     }
 
                     CreatePlaylistSaveResult.Error -> {
                         Toast.makeText(
                             requireContext(),
-                            R.string.playlist_creation_error,
+                            saveErrorMessage,
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -167,7 +111,82 @@ class CreatePlaylistFragment : Fragment(R.layout.fragment_create_playlist) {
         }
     }
 
-    private fun attemptExit(binding: FragmentCreatePlaylistBinding) {
+    protected fun showCover(binding: FragmentCreatePlaylistBinding, uri: Uri) {
+        binding.playlistCoverPlaceholder.isVisible = false
+        binding.playlistCoverImage.isVisible = true
+
+        Glide.with(this)
+            .load(uri)
+            .centerCrop()
+            .error(R.drawable.snake)
+            .into(binding.playlistCoverImage)
+    }
+
+    protected open fun onPlaylistSaved(name: String) {
+        val activity = requireActivity()
+
+        val message = getString(
+            R.string.playlist_created,
+            name
+        )
+
+        findNavController().navigateUp()
+
+        val snackbar = Snackbar.make(
+            activity.findViewById(android.R.id.content),
+            message,
+            Snackbar.LENGTH_LONG
+        )
+            .setBackgroundTint(
+                ContextCompat.getColor(
+                    activity,
+                    R.color.snackbar_background
+                )
+            )
+            .setTextColor(
+                ContextCompat.getColor(
+                    activity,
+                    R.color.snackbar_text
+                )
+            )
+
+        val density = resources.displayMetrics.density
+
+        val height = (48 * density).roundToInt()
+        val margin = (16 * density).roundToInt()
+
+        snackbar.view.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            height,
+            Gravity.BOTTOM
+        ).apply {
+            setMargins(margin, 0, margin, margin)
+        }
+
+        val textView = snackbar.view.findViewById<TextView>(
+            com.google.android.material.R.id.snackbar_text
+        )
+
+        textView.apply {
+            typeface = ResourcesCompat.getFont(
+                activity,
+                R.font.ys_display_regular
+            )
+
+            setTextSize(
+                TypedValue.COMPLEX_UNIT_SP,
+                14f
+            )
+
+            letterSpacing = 0f
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }
+
+        snackbar.show()
+    }
+
+    protected open fun attemptExit(binding: FragmentCreatePlaylistBinding) {
 
         val hasUnsavedData =
             !binding.playlistNameEditText.text.isNullOrEmpty() ||

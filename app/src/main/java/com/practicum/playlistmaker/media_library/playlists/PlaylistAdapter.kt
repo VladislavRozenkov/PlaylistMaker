@@ -12,6 +12,8 @@ class PlaylistAdapter :
 
     private val playlists = mutableListOf<Playlist>()
 
+    var onPlaylistClick: ((Playlist) -> Unit)? = null
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -30,7 +32,13 @@ class PlaylistAdapter :
         holder: PlaylistViewHolder,
         position: Int
     ) {
-        holder.bind(playlists[position])
+        val playlist = playlists[position]
+
+        holder.bind(playlist)
+
+        holder.itemView.setOnClickListener {
+            onPlaylistClick?.invoke(playlist)
+        }
     }
 
     override fun getItemCount(): Int {

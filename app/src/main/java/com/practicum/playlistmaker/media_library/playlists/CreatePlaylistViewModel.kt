@@ -11,8 +11,8 @@ import com.practicum.playlistmaker.media_library.playlists.domain.model.Playlist
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-class CreatePlaylistViewModel(
-    private val playlistInteractor: PlaylistInteractor
+open class CreatePlaylistViewModel(
+    protected val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {
 
     private var currentName = ""
@@ -39,7 +39,7 @@ class CreatePlaylistViewModel(
         _coverUri.value = uri
     }
 
-    fun createPlaylist(name: String, description: String) {
+    fun savePlaylist(name: String, description: String) {
         val playlistName = name.trim()
 
         if (playlistName.isBlank() || isSaving) {
@@ -56,10 +56,7 @@ class CreatePlaylistViewModel(
                     description = description.trim()
                 )
 
-                playlistInteractor.createPlaylist(
-                    playlist = playlist,
-                    coverUri = coverUri.value?.toString()
-                )
+                save(playlist, coverUri.value?.toString())
 
                 _saveResult.value = Event(
                     CreatePlaylistSaveResult.Success(playlistName)
@@ -75,6 +72,10 @@ class CreatePlaylistViewModel(
                 updateCreateButton()
             }
         }
+    }
+
+    protected open suspend fun save(playlist: Playlist, coverUri: String?) {
+        playlistInteractor.createPlaylist(playlist, coverUri)
     }
 
     private fun updateCreateButton() {

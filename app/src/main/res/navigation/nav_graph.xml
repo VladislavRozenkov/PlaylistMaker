@@ -19,6 +19,28 @@
             android:id="@+id/action_mediaLibraryFragment_to_createPlaylistFragment"
             app:destination="@id/createPlaylistFragment" />
 
+        <action
+            android:id="@+id/action_mediaLibraryFragment_to_playlistFragment"
+            app:destination="@id/playlistFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/playlistFragment"
+        android:name="com.practicum.playlistmaker.media_library.playlists.PlaylistFragment">
+
+        <argument
+            android:name="playlistId"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_playlistFragment_to_mediaFragment"
+            app:destination="@id/mediaFragment" />
+
+        <action
+            android:id="@+id/action_playlistFragment_to_editPlaylistFragment"
+            app:destination="@id/editPlaylistFragment" />
+
     </fragment>
 
     <fragment
@@ -55,5 +77,16 @@
         android:id="@+id/createPlaylistFragment"
         android:name="com.practicum.playlistmaker.media_library.playlists.CreatePlaylistFragment"
         android:label="@string/new_playlist" />
+
+    <fragment
+        android:id="@+id/editPlaylistFragment"
+        android:name="com.practicum.playlistmaker.media_library.playlists.EditPlaylistFragment"
+        android:label="@string/edit_playlist_title">
+
+        <argument
+            android:name="playlistId"
+            app:argType="long" />
+
+    </fragment>
 
 </navigation>

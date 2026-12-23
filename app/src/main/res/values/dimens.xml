@@ -10,4 +10,5 @@
     <dimen name="paddingStart">16dp</dimen>
     <dimen name="paddingEnd">12dp</dimen>
     <dimen name="cover_corner_radius">8dp</dimen>
+    <dimen name="playlist_tracks_peek_height">112dp</dimen>
 </resources>

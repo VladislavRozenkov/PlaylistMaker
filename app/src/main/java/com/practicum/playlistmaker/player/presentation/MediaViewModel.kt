@@ -6,14 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.practicum.playlistmaker.core.domain.model.Track
 import com.practicum.playlistmaker.core.presentation.Event
+import com.practicum.playlistmaker.core.presentation.formatTrackTime
 import com.practicum.playlistmaker.media_library.favorites.domain.interactor.FavoriteTracksInteractor
 import com.practicum.playlistmaker.player.domain.interactor.AudioPlayerInteractor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlinx.coroutines.flow.catch
 import com.practicum.playlistmaker.media_library.playlists.domain.interactor.PlaylistInteractor
 import com.practicum.playlistmaker.media_library.playlists.domain.model.Playlist
@@ -245,12 +244,12 @@ class MediaViewModel(
             track.trackName,
             track.artistName,
             getCoverArtwork(track.artworkUrl100),
-            formatTime(track.trackTimeMillis),
+            formatTrackTime(track.trackTimeMillis),
             track.collectionName.orEmpty(),
             track.releaseDate?.take(4).orEmpty(),
             track.primaryGenreName.orEmpty(),
             track.country.orEmpty(),
-            formatTime(progress),
+            formatTrackTime(progress),
             playerState == PlayerState.PLAYING,
             isPlayButtonEnabled,
             track.isFavorite,
@@ -260,10 +259,6 @@ class MediaViewModel(
 
     private fun getCoverArtwork(artworkUrl100: String): String {
         return artworkUrl100.replaceAfterLast('/', "512x512bb.jpg")
-    }
-
-    private fun formatTime(millis: Long): String {
-        return SimpleDateFormat("mm:ss", Locale.getDefault()).format(millis)
     }
 
     private fun observeIsFavoriteState() {
