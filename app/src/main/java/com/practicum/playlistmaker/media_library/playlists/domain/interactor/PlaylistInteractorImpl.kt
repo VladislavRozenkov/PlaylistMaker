@@ -26,11 +26,30 @@ class PlaylistInteractorImpl(
         )
     }
 
-    override suspend fun updatePlaylist(playlist: Playlist) {
-        repository.updatePlaylist(playlist)
+    override suspend fun updatePlaylist(
+        playlist: Playlist,
+        coverUri: String?
+    ) {
+        repository.updatePlaylist(playlist, coverUri)
+    }
+
+    override suspend fun removeTrackFromPlaylist(playlistId: Long, trackId: Long) {
+        repository.removeTrackFromPlaylist(playlistId, trackId)
+    }
+
+    override suspend fun deletePlaylist(playlistId: Long) {
+        repository.deletePlaylist(playlistId)
     }
 
     override fun getPlaylists(): Flow<List<Playlist>> {
         return repository.getPlaylists()
+    }
+
+    override fun getPlaylist(playlistId: Long): Flow<Playlist?> {
+        return repository.getPlaylist(playlistId)
+    }
+
+    override suspend fun getPlaylistTracks(trackIds: List<Long>): List<Track> {
+        return repository.getPlaylistTracks(trackIds)
     }
 }

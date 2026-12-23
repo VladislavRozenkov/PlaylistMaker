@@ -12,6 +12,8 @@ class PlaylistAdapter :
 
     private val playlists = mutableListOf<Playlist>()
 
+    var onPlaylistClick: ((Playlist) -> Unit)? = null
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -23,7 +25,16 @@ class PlaylistAdapter :
             false
         )
 
-        return PlaylistViewHolder(binding)
+        val holder = PlaylistViewHolder(binding)
+
+        holder.itemView.setOnClickListener {
+            val position = holder.bindingAdapterPosition
+            if (position == RecyclerView.NO_POSITION) return@setOnClickListener
+
+            onPlaylistClick?.invoke(playlists[position])
+        }
+
+        return holder
     }
 
     override fun onBindViewHolder(

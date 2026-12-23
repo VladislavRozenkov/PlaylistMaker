@@ -44,7 +44,9 @@ class MainActivity : AppCompatActivity() {
                 _, destination, _ ->
 
             binding.bottomNavigationView.isVisible =
-                destination.id != R.id.mediaFragment &&
+                destination.id != R.id.playlistFragment &&
+                        destination.id != R.id.editPlaylistFragment &&
+                        destination.id != R.id.mediaFragment &&
                         destination.id != R.id.createPlaylistFragment
         }
     }

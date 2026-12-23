@@ -10,4 +10,5 @@
     <color name="button_color">#1A1B22</color>
     <color name="snackbar_background">@color/black</color>
     <color name="snackbar_text">@color/white</color>
+    <color name="playlist_overlay">#801A1B22</color>
 </resources>

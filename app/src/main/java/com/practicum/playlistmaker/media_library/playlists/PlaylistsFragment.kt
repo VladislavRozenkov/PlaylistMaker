@@ -54,6 +54,13 @@ class PlaylistsFragment : Fragment(R.layout.fragment_playlists) {
             })
         }
 
+        playlistAdapter.onPlaylistClick = { playlist ->
+            findNavController().navigate(
+                R.id.action_mediaLibraryFragment_to_playlistFragment,
+                PlaylistFragment.createArgs(playlist.id)
+            )
+        }
+
         binding.newPlaylistButton.setOnClickListener {
             findNavController().navigate(
                 R.id.action_mediaLibraryFragment_to_createPlaylistFragment

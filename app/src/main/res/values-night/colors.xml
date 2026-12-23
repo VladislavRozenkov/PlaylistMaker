@@ -4,5 +4,5 @@
     <color name="arrow_color">#FFFFFF</color>
     <color name="button_color">#FFFFFF</color>
     <color name="snackbar_background">@color/white</color>
-    <color name="snackbar_text">@color/black</color>ё
+    <color name="snackbar_text">@color/black</color>
 </resources>

@@ -9,12 +9,12 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.ItemTrackBinding
 import com.practicum.playlistmaker.core.domain.model.Track
-import java.text.SimpleDateFormat
-import java.util.Locale
+import com.practicum.playlistmaker.core.presentation.formatTrackTime
 
 class TrackAdapter(private val tracks: MutableList<Track>) : RecyclerView.Adapter<TrackAdapter.TrackViewHolder>() {
 
     var onClick: ((Track) -> Unit)? = null
+    var onLongClick: ((Track) -> Unit)? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrackViewHolder {
         val binding = ItemTrackBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -29,6 +29,13 @@ class TrackAdapter(private val tracks: MutableList<Track>) : RecyclerView.Adapte
         holder.itemView.setOnClickListener {
             onClick?.invoke(track)
         }
+
+        onLongClick?.let { listener ->
+            holder.itemView.setOnLongClickListener {
+                listener(track)
+                true
+            }
+        }
     }
 
     override fun getItemCount() = tracks.size
@@ -38,7 +45,7 @@ class TrackAdapter(private val tracks: MutableList<Track>) : RecyclerView.Adapte
         fun bind(track: Track) {
             binding.trackName.text = track.trackName
             binding.artistName.text = track.artistName
-            binding.tvTrackTime.text = formatTime(track.trackTimeMillis)
+            binding.tvTrackTime.text = formatTrackTime(track.trackTimeMillis)
 
             Glide.with(binding.ivArt.context)
                 .load(track.artworkUrl100)
@@ -46,10 +53,6 @@ class TrackAdapter(private val tracks: MutableList<Track>) : RecyclerView.Adapte
                 .error(R.drawable.snake)
                 .transform(CenterCrop(), RoundedCorners(2))
                 .into(binding.ivArt)
-        }
-
-        private fun formatTime(millis: Long): String {
-            return SimpleDateFormat("mm:ss", Locale.getDefault()).format(millis)
         }
 
     }
