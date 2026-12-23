@@ -25,20 +25,23 @@ class PlaylistAdapter :
             false
         )
 
-        return PlaylistViewHolder(binding)
+        val holder = PlaylistViewHolder(binding)
+
+        holder.itemView.setOnClickListener {
+            val position = holder.bindingAdapterPosition
+            if (position == RecyclerView.NO_POSITION) return@setOnClickListener
+
+            onPlaylistClick?.invoke(playlists[position])
+        }
+
+        return holder
     }
 
     override fun onBindViewHolder(
         holder: PlaylistViewHolder,
         position: Int
     ) {
-        val playlist = playlists[position]
-
-        holder.bind(playlist)
-
-        holder.itemView.setOnClickListener {
-            onPlaylistClick?.invoke(playlist)
-        }
+        holder.bind(playlists[position])
     }
 
     override fun getItemCount(): Int {

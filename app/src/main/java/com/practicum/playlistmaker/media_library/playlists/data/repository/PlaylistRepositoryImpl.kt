@@ -168,8 +168,10 @@ class PlaylistRepositoryImpl(
         if (trackIds.isEmpty()) return@withContext emptyList()
 
         val tracksById = mutableMapOf<Long, PlaylistTrackEntity>()
-        for (track in playlistTrackDao.getAllTracks()) {
-            tracksById[track.trackId] = track
+        for (ids in trackIds.chunked(QUERY_LIMIT)) {
+            for (track in playlistTrackDao.getTracksByIds(ids)) {
+                tracksById[track.trackId] = track
+            }
         }
 
         val tracks = mutableListOf<Track>()
