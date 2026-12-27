@@ -160,16 +160,7 @@ class MediaFragment : Fragment() {
         binding.like.isEnabled = state.isFavoriteButtonEnable
 
         binding.play.isEnabled = state.isPlayButtonEnabled
-
-        if (state.isPlaying) {
-            binding.play.setImageResource(
-                R.drawable.button_play_pause
-            )
-        } else {
-            binding.play.setImageResource(
-                R.drawable.button_play
-            )
-        }
+        binding.play.setPlaybackState(state.isPlaying)
 
         setOptionalField(
             binding.albumTitle,

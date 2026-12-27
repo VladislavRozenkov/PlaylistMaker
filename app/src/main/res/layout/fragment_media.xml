@@ -100,14 +100,15 @@
                 app:layout_constraintStart_toEndOf="@id/left_guideline"
                 app:layout_constraintTop_toBottomOf="@id/executor"/>
 
-            <ImageButton
+            <com.practicum.playlistmaker.player.presentation.PlaybackButtonView
                 android:id="@+id/play"
                 android:contentDescription="@string/play"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
                 android:layout_marginTop="30dp"
-                android:src="@drawable/button_play"
-                android:background="?attr/colorSurface"
+                android:focusable="true"
+                app:playIcon="@drawable/button_play"
+                app:pauseIcon="@drawable/button_play_pause"
                 app:layout_constraintStart_toEndOf="@id/added"
                 app:layout_constraintTop_toBottomOf="@id/executor"
                 app:layout_constraintEnd_toStartOf="@id/like"/>
